@@ -8,7 +8,7 @@ public class FraudCheckHandler extends OrderValidationHandler {
 
     @Override
     protected String check(Order order) {
-        if (order.getProductsTotal() > SUSPICIOUS_AMOUNT) {
+        if (order.getProduct().getPrice() > SUSPICIOUS_AMOUNT) {
             return "Заказ отправлен на ручную проверку антифрод-службой (сумма слишком велика)";
         }
         return null;

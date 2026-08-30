@@ -12,11 +12,11 @@ public class BaseOrderPricing implements OrderPricing {
 
     @Override
     public double getPrice() {
-        return order.getProductsTotal();
+        return order.getProduct().getPrice();
     }
 
     @Override
     public String describe() {
-        return "Стоимость товаров";
+        return order.getProduct().getName();
     }
 }
