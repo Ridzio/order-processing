@@ -1,31 +1,23 @@
 package com.aston.orders.entity;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+import java.util.List;
+
 /**
- * Простая сущность товара.
+ * Товар. У каждого товара есть свой набор доступных доп.товаров
+ * (availableAddOns) — например, для телефона это стекло, наклейка,
+ * гарантия. Именно эти доп.товары клиент выбирает при оформлении заказа.
  */
+@Getter
+@AllArgsConstructor
 public class Product {
 
     private final String id;
     private final String name;
     private final double price;
-
-    public Product(String id, String name, double price) {
-        this.id = id;
-        this.name = name;
-        this.price = price;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public double getPrice() {
-        return price;
-    }
+    private final List<AddOn> availableAddOns;
 
     @Override
     public String toString() {
