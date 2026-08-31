@@ -6,7 +6,9 @@ import com.aston.orders.entity.Product;
 import java.util.List;
 import java.util.Map;
 
-
+/**
+ * Имитация обращения к БД/внешнему сервису — с задержкой.
+ */
 public class ProductCatalogImpl implements ProductCatalog {
 
     private final Map<String, Product> database = Map.of(

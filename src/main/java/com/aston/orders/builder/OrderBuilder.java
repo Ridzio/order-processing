@@ -8,7 +8,13 @@ import com.aston.orders.entity.Product;
 import java.util.ArrayList;
 import java.util.List;
 
-
+/**
+ * Builder для {@link Order}.
+ * Обоснование паттерна: у заказа есть обязательные (id, customer, product)
+ * и опциональное поле переменной длины (список выбранных доп.товаров),
+ * который заполняется по одному элементу за раз в цикле — удобного способа
+ * сделать это через конструктор с фиксированным набором аргументов нет.
+ */
 public class OrderBuilder {
 
     private final List<AddOn> selectedAddOns = new ArrayList<>();

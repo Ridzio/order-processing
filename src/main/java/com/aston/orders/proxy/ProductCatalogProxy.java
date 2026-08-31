@@ -6,7 +6,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-
+/**
+ * Обоснование паттерна: в StockCheckHandler и в консольном меню мы дёргаем
+ * каталог многократно, а реальный поход в БД/сервис — дорогой (см.
+ * задержку в {@link ProductCatalogImpl}). Proxy добавляет кэширование
+ * прозрачно для клиентского кода — оно работает всё с тем же интерфейсом
+ * {@link ProductCatalog} и не знает про кэш.
+ */
 public class ProductCatalogProxy implements ProductCatalog {
 
     private final ProductCatalog realCatalog;

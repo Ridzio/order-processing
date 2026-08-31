@@ -24,14 +24,14 @@ import com.aston.orders.strategy.PaymentStrategy;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Scanner;
-import java.util.UUID;
 
 public class Main {
+    private static final String STORE_ACCOUNT_NUMBER = "40817810000000000001";
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
 
-
+        // PROXY — каталог товаров с кэшированием
         ProductCatalog catalog = new ProductCatalogProxy(new ProductCatalogImpl());
 
         System.out.println("=== Добро пожаловать в магазин ===");
@@ -42,9 +42,9 @@ public class Main {
         Product product = chooseProduct(scanner, catalog);
         List<AddOn> chosenAddOns = chooseAddOns(scanner, product);
 
-
+        // BUILDER — собираем заказ
         OrderBuilder orderBuilder = new OrderBuilder()
-                .id(UUID.randomUUID().toString())
+                .id("ORD-1001")
                 .customer(customer)
                 .product(product);
         chosenAddOns.forEach(orderBuilder::addAddOn);
@@ -52,7 +52,7 @@ public class Main {
 
         PaymentStrategy paymentStrategy = choosePaymentStrategy(scanner);
 
-
+        // CHAIN OF RESPONSIBILITY — цепочка проверок заказа
         OrderValidationHandler stockCheck = new StockCheckHandler(catalog);
         OrderValidationHandler fraudCheck = new FraudCheckHandler();
         OrderValidationHandler paymentCheck = new PaymentCheckHandler(paymentStrategy);
@@ -64,7 +64,7 @@ public class Main {
             return;
         }
 
-
+        // DECORATOR — считаем итоговую цену, оборачивая базовую цену каждым выбранным доп.товаром
         OrderPricing pricing = new BaseOrderPricing(order);
         for (AddOn addOn : chosenAddOns) {
             pricing = new AddOnDecorator(pricing, addOn);
@@ -122,18 +122,24 @@ public class Main {
 
         return switch (choice) {
             case 1 -> {
-                System.out.print("Введите номер карты: ");
-                yield new CardPaymentStrategy(scanner.nextLine().trim());
+                while (true) {
+                    System.out.print("Введите номер карты (16 цифр): ");
+                    try {
+                        yield new CardPaymentStrategy(scanner.nextLine().trim());
+                    } catch (IllegalArgumentException e) {
+                        System.out.println(e.getMessage());
+                    }
+                }
             }
             case 2 -> {
                 System.out.print("Введите email PayPal: ");
                 yield new PayPalPaymentStrategy(scanner.nextLine().trim());
             }
             default -> {
-                System.out.print("Введите номер банковского счёта: ");
-                String account = scanner.nextLine().trim();
-                yield new ExternalBankPaymentAdapter(new ExternalBankApi(), account);
+                System.out.println("Перенаправляем вас на страницу оплаты...");
+                yield new ExternalBankPaymentAdapter(new ExternalBankApi(), STORE_ACCOUNT_NUMBER);
             }
+
         };
     }
 

@@ -5,6 +5,9 @@ public class CardPaymentStrategy implements PaymentStrategy {
     private final String cardNumber;
 
     public CardPaymentStrategy(String cardNumber) {
+        if (cardNumber == null || !cardNumber.matches("\\d{16}")) {
+            throw new IllegalArgumentException("Номер карты должен состоять ровно из 16 цифр");
+        }
         this.cardNumber = cardNumber;
     }
 
